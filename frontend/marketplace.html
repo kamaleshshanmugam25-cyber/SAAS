@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmniSaaS Marketplace — Explore Applications</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand">
+      <i class="fa-solid fa-layer-group"></i>
+      <span>OmniSaaS</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="marketplace.html" class="active">Marketplace</a></li>
+      <li><a href="customer-dashboard.html">My Dashboard</a></li>
+    </ul>
+    <div class="nav-right">
+      <div class="currency-toggle">
+        <button class="currency-btn active" id="btn-inr" onclick="setGlobalCurrency('INR')">₹ INR</button>
+        <button class="currency-btn" id="btn-usd" onclick="setGlobalCurrency('USD')">$ USD</button>
+      </div>
+      <div id="auth-nav-container">
+        <a href="login.html" class="btn btn-secondary">Sign In</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Marketplace Header -->
+  <div style="background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #090d16 70%); padding: 60px 24px 40px; text-align: center;">
+    <span class="badge-tag" style="margin-bottom:12px; display:inline-block;">SaaS Application Marketplace</span>
+    <h1 style="font-size:2.6rem; margin-bottom:12px;">Enterprise Software Store</h1>
+    <p style="color:var(--text-muted); font-size:1.1rem; max-width:600px; margin:0 auto 24px;">
+      Subscribe to modular enterprise tools. Each app deploys with instant tenant isolation and dedicated seat allocations.
+    </p>
+
+    <!-- Search & Filter -->
+    <div style="max-width:500px; margin:0 auto; display:flex; gap:12px;">
+      <input type="text" id="search-input" class="form-input" placeholder="Search applications by name or keyword..." onkeyup="filterApps()">
+    </div>
+  </div>
+
+  <!-- Applications Grid Container -->
+  <div style="max-width:1200px; margin:40px auto 80px; padding:0 24px;">
+    <div id="loading-spinner" style="text-align:center; padding:60px 0; color:var(--text-muted);">
+      <i class="fa-solid fa-circle-notch fa-spin fa-2x"></i>
+      <p style="margin-top:12px;">Loading marketplace catalog...</p>
+    </div>
+
+    <div class="apps-grid" id="apps-container" style="display:none;"></div>
+  </div>
+
+  <!-- Plan Selection & Checkout Modal -->
+  <div class="modal-backdrop" id="plans-modal">
+    <div class="modal-content" style="max-width:850px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid var(--surface-border); padding-bottom:16px;">
+        <div>
+          <h2 id="modal-app-name" style="font-size:1.5rem;">Select a Plan</h2>
+          <p id="modal-app-tagline" style="color:var(--text-muted); font-size:0.9rem; margin-top:4px;"></p>
+        </div>
+        <button onclick="closeModal()" style="background:none; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer;">&times;</button>
+      </div>
+
+      <div id="modal-plans-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:20px; margin-bottom:24px;"></div>
+
+      <div id="checkout-action-box" style="display:none; background:rgba(255,255,255,0.03); border:1px solid var(--surface-border); border-radius:12px; padding:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:0.85rem; color:var(--text-muted);">Selected Tier:</div>
+            <div id="selected-plan-summary" style="font-weight:700; font-size:1.1rem; color:#60a5fa;">Starter Tier</div>
+          </div>
+          <button id="confirm-subscribe-btn" class="btn btn-primary" onclick="executeCheckout()">
+            <i class="fa-solid fa-shield-check"></i> Confirm Subscription & Provision Access
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    let allApplications = [];
+    let selectedApp = null;
+    let selectedPlanId = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = Auth.getUser();
+      if (user) {
+        document.getElementById('auth-nav-container').innerHTML = `
+          <a href="${user.role === 'superadmin' ? 'admin-dashboard.html' : 'customer-dashboard.html'}" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-gauge"></i> Dashboard
+          </a>
+        `;
+      }
+      setGlobalCurrency(Auth.getCurrency());
+      await loadMarketplace();
+    });
+
+    function setGlobalCurrency(curr) {
+      Auth.setCurrency(curr);
+      document.getElementById('btn-inr').classList.toggle('active', curr === 'INR');
+      document.getElementById('btn-usd').classList.toggle('active', curr === 'USD');
+      if (allApplications.length) renderApps(allApplications);
+      if (selectedApp) openPlansModal(selectedApp.slug);
+    }
+
+    async function loadMarketplace() {
+      const { ok, data } = await apiRequest('/marketplace/apps');
+      document.getElementById('loading-spinner').style.display = 'none';
+
+      if (ok && data.success) {
+        allApplications = data.applications || [];
+        document.getElementById('apps-container').style.display = 'grid';
+        renderApps(allApplications);
+      } else {
+        document.getElementById('apps-container').innerHTML = '<p style="color:#ef4444;">Failed to load marketplace.</p>';
+      }
+    }
+
+    function renderApps(apps) {
+      const curr = Auth.getCurrency();
+      const container = document.getElementById('apps-container');
+
+      if (apps.length === 0) {
+        container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:60px 0; color:var(--text-muted);">No applications match your search.</div>`;
+        return;
+      }
+
+      container.innerHTML = apps.map(app => {
+        const lowestPlan = app.plans && app.plans.length ? app.plans[0] : null;
+        const startingPrice = lowestPlan 
+          ? (curr === 'USD' ? `$${lowestPlan.price_usd}/mo` : `₹${lowestPlan.price_inr}/mo`) 
+          : 'Free';
+
+        return `
+          <div class="app-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px;">
+                <div class="feature-icon" style="margin-bottom:0; background:rgba(99, 102, 241, 0.15); color:#818cf8;">
+                  <i class="fa-solid ${app.icon || 'fa-cube'}"></i>
+                </div>
+                <span class="badge-tag">${app.category}</span>
+              </div>
+              <h3 style="font-size:1.3rem; margin-bottom:8px;">${app.name}</h3>
+              <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;">
+                ${app.tagline || app.description}
+              </p>
+            </div>
+            <div style="border-top:1px solid var(--surface-border); padding-top:16px; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <span style="font-size:0.75rem; color:var(--text-muted);">Starting at</span>
+                <div style="font-size:1.2rem; font-weight:800; color:#fff;">${startingPrice}</div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="openPlansModal('${app.slug}')">
+                <i class="fa-solid fa-list-check"></i> View Plans
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterApps() {
+      const q = document.getElementById('search-input').value.toLowerCase();
+      const filtered = allApplications.filter(a => 
+        a.name.toLowerCase().includes(q) || 
+        a.category.toLowerCase().includes(q) || 
+        (a.tagline && a.tagline.toLowerCase().includes(q))
+      );
+      renderApps(filtered);
+    }
+
+    function openPlansModal(slug) {
+      selectedApp = allApplications.find(a => a.slug === slug);
+      if (!selectedApp) return;
+
+      document.getElementById('modal-app-name').textContent = selectedApp.name;
+      document.getElementById('modal-app-tagline').textContent = selectedApp.tagline;
+
+      const curr = Auth.getCurrency();
+      const grid = document.getElementById('modal-plans-grid');
+      selectedPlanId = null;
+      document.getElementById('checkout-action-box').style.display = 'none';
+
+      grid.innerHTML = (selectedApp.plans || []).map((plan, idx) => {
+        const price = curr === 'USD' ? `$${plan.price_usd}` : `₹${plan.price_inr}`;
+        const features = (plan.features || []).map(f => `
+          <li style="margin-bottom:6px; font-size:0.85rem; color:#d1d5db; display:flex; align-items:center; gap:8px;">
+            <i class="fa-solid fa-check" style="color:#10b981; font-size:0.8rem;"></i> ${f}
+          </li>
+        `).join('');
+
+        return `
+          <div class="feature-card plan-option-card" id="card-plan-${plan.id}" onclick="selectPlan('${plan.id}', '${plan.name}', '${price}')" style="cursor:pointer; padding:20px; border-radius:12px; border:${plan.is_popular ? '1px solid #6366f1' : '1px solid var(--surface-border)'};">
+            ${plan.is_popular ? '<span class="badge-tag" style="background:#4f46e5; color:white; margin-bottom:8px; display:inline-block;">Most Popular</span>' : ''}
+            <div style="font-size:1.1rem; font-weight:700;">${plan.name}</div>
+            <div style="font-size:1.5rem; font-weight:800; color:#fff; margin:10px 0;">${price}<span style="font-size:0.85rem; color:var(--text-muted); font-weight:normal;">/mo</span></div>
+            <ul style="list-style:none; margin:16px 0 0;">${features}</ul>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('plans-modal').classList.add('open');
+    }
+
+    function selectPlan(planId, name, price) {
+      selectedPlanId = planId;
+      document.querySelectorAll('.plan-option-card').forEach(c => {
+        c.style.background = 'var(--surface-card)';
+        c.style.borderColor = 'var(--surface-border)';
+      });
+      const chosen = document.getElementById(`card-plan-${planId}`);
+      if (chosen) {
+        chosen.style.background = 'rgba(99, 102, 241, 0.15)';
+        chosen.style.borderColor = '#6366f1';
+      }
+      document.getElementById('selected-plan-summary').textContent = `${name} (${price}/month)`;
+      document.getElementById('checkout-action-box').style.display = 'block';
+    }
+
+    async function executeCheckout() {
+      const user = Auth.getUser();
+      if (!user) {
+        alert('Please log in or create an organization account to subscribe to this application.');
+        window.location.href = 'login.html';
+        return;
+      }
+
+      if (!selectedPlanId) return;
+
+      const btn = document.getElementById('confirm-subscribe-btn');
+      btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Processing Secure Checkout...';
+      btn.disabled = true;
+
+      const { ok, data } = await apiRequest('/subscriptions/checkout', {
+        method: 'POST',
+        body: JSON.stringify({
+          planId: selectedPlanId,
+          paymentMethod: 'razorpay_sim'
+        })
+      });
+
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-shield-check"></i> Confirm Subscription & Provision Access';
+
+      if (ok && data.success) {
+        showToast(data.message, 'success');
+        closeModal();
+        setTimeout(() => {
+          window.location.href = 'customer-dashboard.html';
+        }, 1200);
+      } else {
+        alert(data.error || 'Failed to complete subscription.');
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('plans-modal').classList.remove('open');
+    }
+  </script>
+</body>
+</html>

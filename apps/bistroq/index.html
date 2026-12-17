@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BistroQ — Digital Dining Menu</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="bistroq.css">
+</head>
+<body>
+  <!-- Bistro Header -->
+  <header class="bistro-header">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-utensils"></i></div>
+      <div>
+        <div class="brand-title">BistroQ Dining</div>
+        <div style="font-size:0.75rem; color:var(--text-muted);" id="header-subtitle">Multi-Tenant SaaS Application</div>
+      </div>
+      <div class="tenant-pill" id="tenant-display"><i class="fa-solid fa-shield"></i> Loading Tenant...</div>
+    </div>
+    
+    <div class="nav-actions">
+      <a href="kitchen.html" class="nav-btn" id="kitchen-link"><i class="fa-solid fa-kitchen-set"></i> Kitchen Display</a>
+      <a href="/customer-dashboard.html" class="nav-btn"><i class="fa-solid fa-arrow-left"></i> SaaS Portal</a>
+      <button class="nav-btn cart-trigger" id="open-cart-btn">
+        <i class="fa-solid fa-bag-shopping"></i> Cart (<span id="cart-count">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <!-- Categories -->
+  <div class="categories-bar" id="category-tabs">
+    <div class="category-chip active" data-cat="all">All Items</div>
+    <div class="category-chip" data-cat="Starters">Starters</div>
+    <div class="category-chip" data-cat="Mains">Mains</div>
+    <div class="category-chip" data-cat="Pizza">Pizza</div>
+    <div class="category-chip" data-cat="Desserts">Desserts</div>
+    <div class="category-chip" data-cat="Beverages">Beverages</div>
+  </div>
+
+  <!-- Menu Grid -->
+  <div class="menu-container">
+    <div id="loading-spinner" style="text-align:center; padding: 60px 0; color:var(--text-muted);">
+      <i class="fa-solid fa-circle-notch fa-spin fa-2x"></i>
+      <p style="margin-top:12px;">Loading restaurant menu items...</p>
+    </div>
+    <div class="menu-grid" id="menu-grid" style="display:none;"></div>
+  </div>
+
+  <!-- Cart Drawer -->
+  <div class="cart-drawer" id="cart-drawer">
+    <div class="cart-header">
+      <h3 style="font-size:1.2rem; font-weight:700;"><i class="fa-solid fa-receipt"></i> Your Dining Order</h3>
+      <button id="close-cart-btn" style="background:none; border:none; color:var(--text-muted); font-size:1.3rem; cursor:pointer;">&times;</button>
+    </div>
+    <div class="cart-items" id="cart-items-container">
+      <div style="text-align:center; padding:40px 0; color:var(--text-muted);">Your order is currently empty.</div>
+    </div>
+    <div class="cart-footer">
+      <label style="font-size:0.8rem; text-transform:uppercase; color:var(--text-muted); display:block; margin-bottom:6px;">Dine-In Table Number</label>
+      <select class="table-select" id="table-select">
+        <option value="Table 1">Table 1 (Indoor)</option>
+        <option value="Table 2">Table 2 (Window)</option>
+        <option value="Table 3">Table 3 (Patio)</option>
+        <option value="Table 4" selected>Table 4 (Central)</option>
+        <option value="Table 5">Table 5 (Terrace)</option>
+      </select>
+
+      <div style="display:flex; justify-content:space-between; margin-bottom:16px; font-size:1.1rem; font-weight:700;">
+        <span>Total:</span>
+        <span id="cart-total" style="color:#fbbf24;">₹0</span>
+      </div>
+      <button class="checkout-btn" id="submit-order-btn">
+        <i class="fa-solid fa-paper-plane"></i> Send Order to Kitchen
+      </button>
+    </div>
+  </div>
+
+  <script src="bistroq.js"></script>
+</body>
+</html>

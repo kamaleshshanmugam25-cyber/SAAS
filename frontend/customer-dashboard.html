@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Portal — OmniSaaS</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .dashboard-layout {
+      max-width: 1300px;
+      margin: 32px auto 60px;
+      padding: 0 24px;
+      width: 100%;
+    }
+    .welcome-banner {
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.2), rgba(16, 185, 129, 0.1));
+      border: 1px solid var(--surface-border);
+      border-radius: 16px;
+      padding: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+    .dash-tabs {
+      display: flex;
+      gap: 12px;
+      border-bottom: 1px solid var(--surface-border);
+      margin-bottom: 28px;
+    }
+    .dash-tab {
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: var(--transition);
+    }
+    .dash-tab.active {
+      color: #fff;
+      border-bottom-color: #6366f1;
+    }
+    .entitled-app-card {
+      background: var(--surface-card);
+      border: 1px solid var(--surface-border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: var(--transition);
+      margin-bottom: 16px;
+    }
+    .entitled-app-card:hover {
+      border-color: rgba(99, 102, 241, 0.4);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand">
+      <i class="fa-solid fa-layer-group"></i>
+      <span>OmniSaaS</span>
+    </a>
+    <div class="nav-right">
+      <span id="nav-user-badge" style="font-size:0.9rem; color:var(--text-muted);">Loading...</span>
+      <a href="marketplace.html" class="btn btn-secondary btn-sm"><i class="fa-solid fa-store"></i> Marketplace</a>
+      <button onclick="Auth.logout()" class="btn btn-secondary btn-sm" title="Sign Out">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+      </button>
+    </div>
+  </nav>
+
+  <div class="dashboard-layout">
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+      <div>
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+          <span class="badge-tag badge-active" id="tenant-status-pill">Active Tenant</span>
+          <span style="font-size:0.85rem; color:var(--text-muted);" id="tenant-id-label">Tenant ID: ...</span>
+        </div>
+        <h1 style="font-size:2rem;" id="tenant-welcome-name">Welcome, Company</h1>
+        <p style="color:var(--text-muted); font-size:0.95rem; margin-top:4px;">
+          Logged in as <b id="user-display-name" style="color:white;">User</b> (<span id="user-role-badge" style="text-transform: capitalize;">Role</span>)
+        </p>
+      </div>
+
+      <div>
+        <a href="marketplace.html" class="btn btn-primary">
+          <i class="fa-solid fa-cart-plus"></i> Browse Marketplace
+        </a>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="dash-tabs">
+      <div class="dash-tab active" onclick="switchTab('apps-tab')"><i class="fa-solid fa-cubes"></i> Your Applications</div>
+      <div class="dash-tab" onclick="switchTab('team-tab')"><i class="fa-solid fa-users"></i> Team & Access</div>
+      <div class="dash-tab" onclick="switchTab('billing-tab')"><i class="fa-solid fa-receipt"></i> Subscriptions & Invoices</div>
+      <div class="dash-tab" onclick="switchTab('settings-tab')"><i class="fa-solid fa-sliders"></i> Organization Settings</div>
+    </div>
+
+    <!-- TAB 1: APPLICATIONS -->
+    <div id="apps-tab" class="tab-content">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h2 style="font-size:1.4rem;">Entitled Applications</h2>
+        <span style="font-size:0.85rem; color:var(--text-muted);">Protected by Multi-Tenant RBAC</span>
+      </div>
+
+      <div id="entitled-apps-list">
+        <div style="padding:40px; text-align:center; color:var(--text-muted);">Loading your entitled applications...</div>
+      </div>
+    </div>
+
+    <!-- TAB 2: TEAM & MEMBERS -->
+    <div id="team-tab" class="tab-content" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <div>
+          <h2 style="font-size:1.4rem;">Organization Members</h2>
+          <p style="color:var(--text-muted); font-size:0.85rem;">Manage employee accounts and assigned roles within your tenant</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openInviteModal()">
+          <i class="fa-solid fa-user-plus"></i> Invite Member
+        </button>
+      </div>
+
+      <div class="feature-card" style="padding:0; overflow:hidden;">
+        <div class="table-responsive">
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>Member Name</th>
+                <th>Work Email</th>
+                <th>Assigned Role</th>
+                <th>Status</th>
+                <th>Joined</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="team-table-body">
+              <tr><td colspan="6" style="text-align:center; padding:30px;">Loading team members...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: BILLING & INVOICES -->
+    <div id="billing-tab" class="tab-content" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h2 style="font-size:1.4rem;">Active Subscriptions & Payment History</h2>
+        <a href="marketplace.html" class="btn btn-secondary btn-sm"><i class="fa-solid fa-plus"></i> Add Subscription</a>
+      </div>
+
+      <div id="active-subscriptions-list" style="margin-bottom:32px;"></div>
+
+      <h3 style="font-size:1.2rem; margin-bottom:16px;">Billing Invoices</h3>
+      <div class="feature-card" style="padding:0; overflow:hidden;">
+        <div class="table-responsive">
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>Invoice #</th>
+                <th>Application & Tier</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th style="text-align:right;">Receipt</th>
+              </tr>
+            </thead>
+            <tbody id="invoices-table-body">
+              <tr><td colspan="6" style="text-align:center; padding:30px;">Loading invoice records...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: SETTINGS -->
+    <div id="settings-tab" class="tab-content" style="display:none;">
+      <div class="feature-card" style="max-width:600px;">
+        <h2 style="font-size:1.4rem; margin-bottom:20px;">Organization Settings</h2>
+        <form id="settings-form">
+          <div class="form-group">
+            <label class="form-label">Company Name</label>
+            <input type="text" id="settings-org-name" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Billing Currency</label>
+            <select id="settings-currency" class="form-select">
+              <option value="INR">INR — Indian Rupee (₹)</option>
+              <option value="USD">USD — US Dollar ($)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Invite Member Modal -->
+  <div class="modal-backdrop" id="invite-modal">
+    <div class="modal-content" style="max-width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h3 style="font-size:1.3rem;">Invite Team Member</h3>
+        <button onclick="closeInviteModal()" style="background:none; border:none; color:var(--text-muted); font-size:1.4rem; cursor:pointer;">&times;</button>
+      </div>
+      <form id="invite-form">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" id="invite-name" class="form-input" placeholder="e.g. Sarah Jenkins" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Work Email</label>
+          <input type="email" id="invite-email" class="form-input" placeholder="sarah@company.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Role</label>
+          <select id="invite-role" class="form-select">
+            <option value="employee">Organization Employee</option>
+            <option value="admin">Organization Admin</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Default Password</label>
+          <input type="text" id="invite-pwd" class="form-input" value="Password123!" required>
+        </div>
+        <button type="submit" id="invite-submit-btn" class="btn btn-primary" style="width:100%;">
+          <i class="fa-solid fa-paper-plane"></i> Send Member Invitation
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    let currentProfile = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = Auth.getUser();
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      if (user.role === 'superadmin') {
+        window.location.href = 'admin-dashboard.html';
+        return;
+      }
+
+      await loadDashboardData();
+    });
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.dash-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+      
+      event.currentTarget.classList.add('active');
+      document.getElementById(tabId).style.display = 'block';
+
+      if (tabId === 'team-tab') loadTeam();
+      if (tabId === 'billing-tab') loadBilling();
+    }
+
+    async function loadDashboardData() {
+      const { ok, data } = await apiRequest('/auth/me');
+      if (ok && data.success) {
+        currentProfile = data;
+        const org = data.organization || {};
+        const user = data.user || {};
+
+        document.getElementById('nav-user-badge').textContent = `${user.name} (${org.name})`;
+        document.getElementById('tenant-welcome-name').textContent = `Welcome, ${org.name}`;
+        document.getElementById('tenant-id-label').textContent = `Tenant ID: ${org.id}`;
+        document.getElementById('user-display-name').textContent = user.name;
+        document.getElementById('user-role-badge').textContent = user.role;
+
+        document.getElementById('settings-org-name').value = org.name || '';
+        document.getElementById('settings-currency').value = org.currency || 'INR';
+
+        renderEntitledApps(data.entitlements || []);
+      }
+    }
+
+    function renderEntitledApps(entitlements) {
+      const container = document.getElementById('entitled-apps-list');
+      if (entitlements.length === 0) {
+        container.innerHTML = `
+          <div class="feature-card" style="text-align:center; padding:48px;">
+            <i class="fa-solid fa-box-open fa-3x" style="color:var(--text-muted); margin-bottom:16px;"></i>
+            <h3>No Active Application Subscriptions</h3>
+            <p style="color:var(--text-muted); margin:8px auto 24px; max-width:500px;">
+              Your organization has not subscribed to any applications yet. Visit the Marketplace to subscribe and provision access for your team.
+            </p>
+            <a href="marketplace.html" class="btn btn-primary"><i class="fa-solid fa-store"></i> Open Marketplace</a>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = entitlements.map(app => `
+        <div class="entitled-app-card">
+          <div style="display:flex; align-items:center; gap:20px;">
+            <div class="feature-icon" style="margin-bottom:0; background:rgba(99, 102, 241, 0.15); color:#818cf8;">
+              <i class="fa-solid ${app.icon || 'fa-cube'}"></i>
+            </div>
+            <div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <h3 style="font-size:1.25rem;">${app.name}</h3>
+                <span class="badge-tag badge-active">Active Entitlement</span>
+              </div>
+              <div style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">
+                Plan: <b style="color:#60a5fa;">${app.plan_name}</b> &bull; Category: ${app.category || 'Business'}
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:12px;">
+            <button class="btn btn-primary" onclick="launchApp('${app.slug}')">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> Launch Application
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function launchApp(slug) {
+      showToast(`Initiating secure SSO session for ${slug.toUpperCase()}...`, 'info');
+      const { ok, data } = await apiRequest(`/apps/${slug}/launch`);
+
+      if (ok && data.success) {
+        window.open(data.launchUrl, '_blank');
+      } else {
+        alert(data.error || 'Failed to launch application.');
+      }
+    }
+
+    async function loadTeam() {
+      const { ok, data } = await apiRequest('/tenants/members');
+      const tbody = document.getElementById('team-table-body');
+
+      if (ok && data.success) {
+        const members = data.members || [];
+        if (members.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px;">No team members found.</td></tr>';
+          return;
+        }
+
+        const currentUser = Auth.getUser();
+
+        tbody.innerHTML = members.map(m => `
+          <tr>
+            <td><b>${m.name}</b></td>
+            <td>${m.email}</td>
+            <td><span class="badge-tag" style="text-transform:capitalize;">${m.role}</span></td>
+            <td><span class="badge-tag badge-active">${m.status}</span></td>
+            <td>${new Date(m.created_at).toLocaleDateString()}</td>
+            <td style="text-align:right;">
+              ${m.role !== 'owner' && currentUser.role === 'owner' ? `
+                <button class="btn btn-danger btn-sm" onclick="removeMember('${m.id}', '${m.name}')">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              ` : '<span style="color:var(--text-muted); font-size:0.8rem;">Protected</span>'}
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function openInviteModal() {
+      document.getElementById('invite-modal').classList.add('open');
+    }
+    function closeInviteModal() {
+      document.getElementById('invite-modal').classList.remove('open');
+    }
+
+    document.getElementById('invite-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('invite-name').value;
+      const email = document.getElementById('invite-email').value;
+      const role = document.getElementById('invite-role').value;
+      const defaultPassword = document.getElementById('invite-pwd').value;
+
+      const { ok, data } = await apiRequest('/tenants/members', {
+        method: 'POST',
+        body: JSON.stringify({ name, email, role, defaultPassword })
+      });
+
+      if (ok && data.success) {
+        showToast(data.message, 'success');
+        closeInviteModal();
+        loadTeam();
+      } else {
+        alert(data.error || 'Failed to invite member.');
+      }
+    });
+
+    async function removeMember(userId, name) {
+      if (!confirm(`Are you sure you want to remove ${name} from your organization?`)) return;
+
+      const { ok, data } = await apiRequest(`/tenants/members/${userId}`, {
+        method: 'DELETE'
+      });
+
+      if (ok && data.success) {
+        showToast('Member removed.', 'info');
+        loadTeam();
+      } else {
+        alert(data.error || 'Failed to remove member.');
+      }
+    }
+
+    async function loadBilling() {
+      // Subscriptions
+      const subRes = await apiRequest('/subscriptions/my');
+      const subContainer = document.getElementById('active-subscriptions-list');
+
+      if (subRes.ok && subRes.data.success) {
+        const subs = subRes.data.subscriptions || [];
+        if (subs.length === 0) {
+          subContainer.innerHTML = '<p style="color:var(--text-muted);">No subscription history found.</p>';
+        } else {
+          subContainer.innerHTML = subs.map(s => `
+            <div class="entitled-app-card" style="margin-bottom:12px;">
+              <div>
+                <h4 style="font-size:1.1rem;">${s.app_name} &bull; ${s.plan_name}</h4>
+                <div style="font-size:0.85rem; color:var(--text-muted);">
+                  Valid period: ${new Date(s.current_period_start).toLocaleDateString()} &mdash; ${new Date(s.current_period_end).toLocaleDateString()}
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; gap:12px;">
+                <span class="badge-tag ${s.status === 'active' ? 'badge-active' : 'badge-suspended'}">${s.status.toUpperCase()}</span>
+                ${s.status === 'active' ? `
+                  <button class="btn btn-danger btn-sm" onclick="cancelSub('${s.id}')">Cancel Plan</button>
+                ` : ''}
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+
+      // Invoices
+      const invRes = await apiRequest('/subscriptions/invoices');
+      const invTbody = document.getElementById('invoices-table-body');
+      if (invRes.ok && invRes.data.success) {
+        const invoices = invRes.data.invoices || [];
+        if (invoices.length === 0) {
+          invTbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px;">No invoices found.</td></tr>';
+        } else {
+          invTbody.innerHTML = invoices.map(i => `
+            <tr>
+              <td><b>${i.invoice_number}</b></td>
+              <td>${i.plan_name}</td>
+              <td style="font-weight:700;">${i.currency === 'USD' ? '$' : '₹'}${i.amount}</td>
+              <td><span class="badge-tag badge-active">${i.status}</span></td>
+              <td>${new Date(i.created_at).toLocaleDateString()}</td>
+              <td style="text-align:right;">
+                <button class="btn btn-secondary btn-sm" onclick="alert('Receipt downloaded: ' + '${i.invoice_number}')">
+                  <i class="fa-solid fa-download"></i> Receipt
+                </button>
+              </td>
+            </tr>
+          `).join('');
+        }
+      }
+    }
+
+    async function cancelSub(subId) {
+      if (!confirm('Are you sure you want to cancel this subscription? Application access will be revoked.')) return;
+      const { ok, data } = await apiRequest(`/subscriptions/${subId}/cancel`, { method: 'POST' });
+      if (ok && data.success) {
+        showToast('Subscription cancelled.', 'info');
+        loadBilling();
+        loadDashboardData();
+      } else {
+        alert(data.error || 'Failed to cancel subscription.');
+      }
+    }
+
+    document.getElementById('settings-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('settings-org-name').value;
+      const currency = document.getElementById('settings-currency').value;
+
+      const { ok, data } = await apiRequest('/tenants/profile', {
+        method: 'PUT',
+        body: JSON.stringify({ name, currency })
+      });
+
+      if (ok && data.success) {
+        showToast('Settings saved successfully.', 'success');
+        Auth.setCurrency(currency);
+        loadDashboardData();
+      } else {
+        alert(data.error || 'Failed to update settings.');
+      }
+    });
+  </script>
+</body>
+</html>

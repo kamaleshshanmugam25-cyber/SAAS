@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmniSaaS — Enterprise Multi-Tenant SaaS Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Global Navbar -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand">
+      <i class="fa-solid fa-layer-group"></i>
+      <span>OmniSaaS</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Home</a></li>
+      <li><a href="marketplace.html">Marketplace</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#architecture">Security & RBAC</a></li>
+    </ul>
+    <div class="nav-right">
+      <div class="currency-toggle">
+        <button class="currency-btn active" id="btn-inr" onclick="setGlobalCurrency('INR')">₹ INR</button>
+        <button class="currency-btn" id="btn-usd" onclick="setGlobalCurrency('USD')">$ USD</button>
+      </div>
+      <div id="auth-nav-container" style="display:flex; gap:12px; align-items:center;">
+        <a href="login.html" class="btn btn-secondary">Sign In</a>
+        <a href="register.html" class="btn btn-primary">Get Started</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-tag">
+      <i class="fa-solid fa-shield-halved"></i> Production-Grade Multi-Tenant Cloud
+    </div>
+    <h1 class="hero-title">Powerful Business Software.<br>One Simple Platform.</h1>
+    <p class="hero-desc">
+      Choose the software applications your enterprise needs and operate everything from one secure, isolated control plane. Scalable multi-tenancy for companies worldwide.
+    </p>
+    <div class="hero-actions">
+      <a href="register.html" class="btn btn-primary" style="padding:14px 28px; font-size:1rem;">
+        <i class="fa-solid fa-rocket"></i> Get Started Free
+      </a>
+      <a href="marketplace.html" class="btn btn-secondary" style="padding:14px 28px; font-size:1rem;">
+        <i class="fa-solid fa-store"></i> Explore Marketplace
+      </a>
+    </div>
+  </section>
+
+  <!-- Featured Marketplace Apps -->
+  <section class="features-section" id="marketplace">
+    <div class="section-header">
+      <h2 class="section-title">Flagship SaaS Applications</h2>
+      <p class="section-subtitle">Discover enterprise-ready web applications available for instant subscription</p>
+    </div>
+
+    <div class="apps-grid">
+      <!-- App 1: ETMS -->
+      <div class="app-card">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px;">
+            <div class="feature-icon" style="background:rgba(59, 130, 246, 0.15); color:#60a5fa; margin-bottom:0;">
+              <i class="fa-solid fa-chart-line"></i>
+            </div>
+            <span class="badge-tag">Workforce & Sprints</span>
+          </div>
+          <h3 style="font-size:1.4rem; margin-bottom:8px;">Employee Task & Project Management (ETMS)</h3>
+          <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:20px;">
+            Full enterprise project allocation, sprint deadlines, automated employee attendance check-ins, and 0–100% dynamic progress sliders.
+          </p>
+          <ul style="list-style:none; margin-bottom:24px; color:#d1d5db; font-size:0.9rem;">
+            <li style="margin-bottom:6px;"><i class="fa-solid fa-check" style="color:#10b981; margin-right:8px;"></i> Dynamic 0-100% Task Velocity</li>
+            <li style="margin-bottom:6px;"><i class="fa-solid fa-check" style="color:#10b981; margin-right:8px;"></i> Daily In/Out Attendance Clock</li>
+            <li style="margin-bottom:6px;"><i class="fa-solid fa-check" style="color:#10b981; margin-right:8px;"></i> AI Burnout Index & Workload Forecast</li>
+          </ul>
+        </div>
+        <div style="border-top:1px solid var(--surface-border); padding-top:20px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <span style="font-size:0.8rem; color:var(--text-muted);">Starting at</span>
+            <div style="font-size:1.3rem; font-weight:800; color:#fff;" class="price-val" data-inr="499" data-usd="9">₹499/mo</div>
+          </div>
+          <a href="marketplace.html" class="btn btn-primary btn-sm">View Plans</a>
+        </div>
+      </div>
+
+      <!-- App 2: BistroQ -->
+      <div class="app-card">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px;">
+            <div class="feature-icon" style="background:rgba(245, 158, 11, 0.15); color:#fbbf24; margin-bottom:0;">
+              <i class="fa-solid fa-utensils"></i>
+            </div>
+            <span class="badge-tag" style="background:rgba(245, 158, 11, 0.2); color:#fbbf24;">Food & Hospitality</span>
+          </div>
+          <h3 style="font-size:1.4rem; margin-bottom:8px;">BistroQ Restaurant Ordering & POS</h3>
+          <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:20px;">
+            Modern contactless dining menu, real-time Kitchen Display System (KDS), table management, and instant kitchen ticket delivery.
+          </p>
+          <ul style="list-style:none; margin-bottom:24px; color:#d1d5db; font-size:0.9rem;">
+            <li style="margin-bottom:6px;"><i class="fa-solid fa-check" style="color:#10b981; margin-right:8px;"></i> Interactive Digital QR Menu</li>
+            <li style="margin-bottom:6px;"><i class="fa-solid fa-check" style="color:#10b981; margin-right:8px;"></i> Live Kitchen Ticket Queue</li>
+            <li style="margin-bottom:6px;"><i class="fa-solid fa-check" style="color:#10b981; margin-right:8px;"></i> Dine-in Table Allocation & Sales</li>
+          </ul>
+        </div>
+        <div style="border-top:1px solid var(--surface-border); padding-top:20px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <span style="font-size:0.8rem; color:var(--text-muted);">Starting at</span>
+            <div style="font-size:1.3rem; font-weight:800; color:#fff;" class="price-val" data-inr="699" data-usd="12">₹699/mo</div>
+          </div>
+          <a href="marketplace.html" class="btn btn-primary btn-sm">View Plans</a>
+        </div>
+      </div>
+
+      <!-- App 3: All-In-One Enterprise Bundle -->
+      <div class="app-card" style="border: 1px solid rgba(16, 185, 129, 0.4);">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px;">
+            <div class="feature-icon" style="background:rgba(16, 185, 129, 0.15); color:#34d399; margin-bottom:0;">
+              <i class="fa-solid fa-boxes-stacked"></i>
+            </div>
+            <span class="badge-tag" style="background:rgba(16, 185, 129, 0.2); color:#34d399;">Best Value Bundle</span>
+          </div>
+          <h3 style="font-size:1.4rem; margin-bottom:8px;">Enterprise Business Bundle</h3>
+          <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:20px;">
+            Unlock both ETMS workforce project management and BistroQ ordering together with unified single sign-on and discounted pricing.
+          </p>
+          <ul style="list-style:none; margin-bottom:24px; color:#d1d5db; font-size:0.9rem;">
+            <li style="margin-bottom:6px;"><i class="fa-solid fa-check" style="color:#10b981; margin-right:8px;"></i> Both Applications Included</li>
+            <li style="margin-bottom:6px;"><i class="fa-solid fa-check" style="color:#10b981; margin-right:8px;"></i> Multi-Branch & Multi-Department</li>
+            <li style="margin-bottom:6px;"><i class="fa-solid fa-check" style="color:#10b981; margin-right:8px;"></i> 25% Off Individual Pricing</li>
+          </ul>
+        </div>
+        <div style="border-top:1px solid var(--surface-border); padding-top:20px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <span style="font-size:0.8rem; color:var(--text-muted);">Starting at</span>
+            <div style="font-size:1.3rem; font-weight:800; color:#10b981;" class="price-val" data-inr="1499" data-usd="29">₹1,499/mo</div>
+          </div>
+          <a href="marketplace.html" class="btn btn-accent btn-sm">Subscribe Bundle</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Security & Architecture -->
+  <section class="features-section" id="architecture" style="background:rgba(255,255,255,0.01);">
+    <div class="section-header">
+      <h2 class="section-title">Enterprise Architecture & Data Security</h2>
+      <p class="section-subtitle">Designed to enforce impenetrable tenant isolation at every tier</p>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-lock"></i></div>
+        <h3>Strict Multi-Tenancy</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-top:8px;">
+          Customer A can never access Customer B's records, users, orders, or files. Enforced centrally in backend middleware preventing IDOR/BOLA attacks.
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-id-badge"></i></div>
+        <h3>Granular RBAC</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-top:8px;">
+          Strict 4-tier access control: Platform Super Admin, Organization Owner, Organization Admin, and Employee, validated on every API request.
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-key"></i></div>
+        <h3>Cryptographic SSO</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-top:8px;">
+          Applications remain completely isolated. The SaaS control plane authenticates and hands off cryptographically signed tokens with active entitlement verification.
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-receipt"></i></div>
+        <h3>Automated Billing</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-top:8px;">
+          Full subscription lifecycle: Trial, Active, Past Due, and Cancelled with instant entitlement updates, invoices, and webhook reconciliation.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div style="max-width:1200px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <i class="fa-solid fa-layer-group" style="color:#6366f1; font-size:1.2rem;"></i>
+        <span style="font-weight:700; color:white;">OmniSaaS Platform</span>
+      </div>
+      <div>
+        &copy; 2026 OmniSaaS Control Plane. Built according to PRD Multi-Tenant SaaS Specifications.
+      </div>
+      <div style="display:flex; gap:16px;">
+        <a href="marketplace.html">Marketplace</a>
+        <a href="login.html">Sign In</a>
+        <a href="admin-dashboard.html">Admin Panel</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script>
+    function updatePrices(currency) {
+      document.querySelectorAll('.price-val').forEach(el => {
+        const inr = el.getAttribute('data-inr');
+        const usd = el.getAttribute('data-usd');
+        if (currency === 'USD') {
+          el.textContent = `$${usd}/mo`;
+        } else {
+          el.textContent = `₹${inr}/mo`;
+        }
+      });
+    }
+
+    function setGlobalCurrency(curr) {
+      Auth.setCurrency(curr);
+      document.getElementById('btn-inr').classList.toggle('active', curr === 'INR');
+      document.getElementById('btn-usd').classList.toggle('active', curr === 'USD');
+      updatePrices(curr);
+    }
+
+    // Check user session
+    document.addEventListener('DOMContentLoaded', () => {
+      const curr = Auth.getCurrency();
+      setGlobalCurrency(curr);
+
+      const user = Auth.getUser();
+      if (user) {
+        const container = document.getElementById('auth-nav-container');
+        container.innerHTML = `
+          <a href="${user.role === 'superadmin' ? 'admin-dashboard.html' : 'customer-dashboard.html'}" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-gauge"></i> Dashboard
+          </a>
+          <button onclick="Auth.logout()" class="btn btn-secondary btn-sm"><i class="fa-solid fa-right-from-bracket"></i></button>
+        `;
+      }
+    });
+  </script>
+</body>
+</html>

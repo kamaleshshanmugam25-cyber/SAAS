@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ETMS — Tenant Single Sign-On Bridge</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: rgba(18, 24, 38, 0.85);
+      --primary: #3b82f6;
+      --accent: #10b981;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 10% 20%, #1e1b4b 0%, #0b0f19 90%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .top-bar {
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 24px;
+      width: 100%;
+    }
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+    .title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .token-box {
+      background: #060911;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: #93c5fd;
+      margin: 20px 0;
+      word-break: break-all;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .meta-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .meta-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.5px;
+    }
+    .meta-val {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #fff;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.6);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      margin-left: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <i class="fa-solid fa-cloud-bolt" style="color: #60a5fa; font-size: 1.2rem;"></i>
+      <span style="font-weight:700;">SaaS Control Plane</span>
+      <span style="color:var(--border);">/</span>
+      <span style="color:var(--text-muted);">Application Launcher</span>
+    </div>
+    <div class="badge" id="entitlement-status">
+      <i class="fa-solid fa-circle-check"></i> Tenant Entitlement Verified
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="glass-card">
+      <div class="title">
+        <i class="fa-solid fa-chart-line" style="color: #3b82f6;"></i>
+        Employee Task & Project Management (ETMS)
+      </div>
+      <p style="color: var(--text-muted);">
+        You are connecting through the central Multi-Tenant SaaS Control Plane with single sign-on (SSO).
+      </p>
+
+      <div class="meta-grid">
+        <div class="meta-card">
+          <div class="meta-label">Tenant Organization</div>
+          <div class="meta-val" id="tenant-name">Loading...</div>
+        </div>
+        <div class="meta-card">
+          <div class="meta-label">Subscribed Plan</div>
+          <div class="meta-val" id="tenant-plan" style="color: #60a5fa;">Loading...</div>
+        </div>
+        <div class="meta-card">
+          <div class="meta-label">Active User</div>
+          <div class="meta-val" id="user-name">Loading...</div>
+        </div>
+        <div class="meta-card">
+          <div class="meta-label">User Role</div>
+          <div class="meta-val" id="user-role" style="text-transform: capitalize;">Loading...</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <div class="meta-label">Signed Cryptographic SSO Token</div>
+        <div class="token-box" id="token-display">Validating security token...</div>
+      </div>
+
+      <div style="margin-top: 28px; display: flex; align-items: center;">
+        <a id="open-app-btn" href="http://localhost:5000" target="_blank" class="btn btn-primary">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Open ETMS Dedicated Workspace
+        </a>
+        <a href="/customer-dashboard.html" class="btn btn-secondary">
+          <i class="fa-solid fa-arrow-left"></i> Return to SaaS Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get('sso_token') || localStorage.getItem('saas_token');
+
+    if (token) {
+      document.getElementById('token-display').textContent = token;
+      fetch(`/api/apps/sso/verify?token=${encodeURIComponent(token)}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.success && data.session) {
+            document.getElementById('tenant-name').textContent = data.session.tenantName || 'Enterprise Tenant';
+            document.getElementById('tenant-plan').textContent = data.session.plan || 'Professional';
+            document.getElementById('user-name').textContent = data.session.userName || data.session.userEmail;
+            document.getElementById('user-role').textContent = data.session.role || 'Member';
+            document.getElementById('open-app-btn').href = `http://localhost:5000?sso_token=${encodeURIComponent(token)}&tenant=${encodeURIComponent(data.session.tenantId)}`;
+          } else {
+            showError('Invalid or expired SSO Token.');
+          }
+        })
+        .catch(() => {
+          showError('Could not verify SSO token with SaaS Control Plane.');
+        });
+    } else {
+      showError('No SSO launch token provided. Please launch this app from your SaaS Customer Dashboard.');
+    }
+
+    function showError(msg) {
+      document.getElementById('entitlement-status').className = 'badge';
+      document.getElementById('entitlement-status').style.background = 'rgba(239, 68, 68, 0.2)';
+      document.getElementById('entitlement-status').style.color = '#f87171';
+      document.getElementById('entitlement-status').style.borderColor = '#ef4444';
+      document.getElementById('entitlement-status').innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${msg}`;
+    }
+  </script>
+</body>
+</html>

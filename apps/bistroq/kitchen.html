@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BistroQ — Kitchen Display System (KDS)</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="bistroq.css">
+  <style>
+    .kds-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 32px;
+    }
+    .kds-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+      margin-top: 24px;
+    }
+    .order-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .order-num {
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: #fbbf24;
+    }
+    .order-table {
+      font-size: 0.85rem;
+      background: rgba(255,255,255,0.06);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .status-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+    .status-pending { background: #ef4444; color: white; }
+    .status-preparing { background: #f59e0b; color: #0f172a; }
+    .status-ready { background: #10b981; color: white; }
+    .status-completed { background: #64748b; color: white; }
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 0.9rem;
+      border-bottom: 1px dashed rgba(255,255,255,0.06);
+    }
+    .action-btn-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .action-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: opacity 0.2s;
+    }
+    .action-btn:hover { opacity: 0.9; }
+    .btn-prep { background: #f59e0b; color: #0f172a; }
+    .btn-ready { background: #10b981; color: white; }
+    .btn-done { background: #3b82f6; color: white; }
+  </style>
+</head>
+<body>
+  <header class="bistro-header">
+    <div class="brand">
+      <div class="brand-icon" style="background: linear-gradient(135deg, #10b981, #059669);"><i class="fa-solid fa-kitchen-set"></i></div>
+      <div>
+        <div class="brand-title">Kitchen Live Display (KDS)</div>
+        <div style="font-size:0.75rem; color:var(--text-muted);">Real-Time Tenant Order Execution</div>
+      </div>
+      <div class="tenant-pill" id="tenant-display"><i class="fa-solid fa-shield"></i> Loading...</div>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-btn" onclick="fetchOrders()"><i class="fa-solid fa-rotate"></i> Refresh Queue</button>
+      <a href="index.html" class="nav-btn"><i class="fa-solid fa-book-open"></i> Customer Menu</a>
+      <a href="/customer-dashboard.html" class="nav-btn"><i class="fa-solid fa-arrow-left"></i> SaaS Portal</a>
+    </div>
+  </header>
+
+  <div class="kds-container">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <h2 style="font-size:1.5rem; font-weight:800;">Live Kitchen Queue</h2>
+        <p style="color:var(--text-muted); font-size:0.9rem;">Orders placed by your diners appear here automatically.</p>
+      </div>
+    </div>
+
+    <div class="kds-grid" id="orders-grid">
+      <div style="color:var(--text-muted); padding:40px 0;">Loading kitchen orders...</div>
+    </div>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const ssoToken = urlParams.get('sso_token') || localStorage.getItem('saas_token');
+
+    async function fetchOrders() {
+      try {
+        const res = await fetch(`/api/bistroq/orders${ssoToken ? '?sso_token=' + encodeURIComponent(ssoToken) : ''}`, {
+          headers: ssoToken ? { 'x-sso-token': ssoToken } : {}
+        });
+        const data = await res.json();
+        
+        if (data.tenant) {
+          document.getElementById('tenant-display').innerHTML = `<i class="fa-solid fa-shield"></i> ${data.tenant}`;
+        }
+
+        const grid = document.getElementById('orders-grid');
+        if (!data.orders || data.orders.length === 0) {
+          grid.innerHTML = '<div style="color:var(--text-muted); padding:40px 0;">No active orders in kitchen queue.</div>';
+          return;
+        }
+
+        grid.innerHTML = data.orders.map(order => {
+          let actionBtns = '';
+          if (order.status === 'pending') {
+            actionBtns = `<button class="action-btn btn-prep" onclick="updateStatus('${order.id}', 'preparing')">Start Preparing</button>`;
+          } else if (order.status === 'preparing') {
+            actionBtns = `<button class="action-btn btn-ready" onclick="updateStatus('${order.id}', 'ready')">Mark Ready</button>`;
+          } else if (order.status === 'ready') {
+            actionBtns = `<button class="action-btn btn-done" onclick="updateStatus('${order.id}', 'completed')">Complete & Serve</button>`;
+          } else {
+            actionBtns = `<span style="font-size:0.8rem; color:var(--text-muted);">Completed</span>`;
+          }
+
+          const itemsHtml = (order.items || []).map(it => `
+            <div class="item-row">
+              <span><b>${it.qty}x</b> ${it.name}</span>
+              <span>₹${it.price * it.qty}</span>
+            </div>
+          `).join('');
+
+          return `
+            <div class="order-card">
+              <div>
+                <div class="order-header">
+                  <div>
+                    <span class="order-num">${order.order_number}</span>
+                    <span class="order-table" style="margin-left:8px;"><i class="fa-solid fa-chair"></i> ${order.table_number}</span>
+                  </div>
+                  <span class="status-badge status-${order.status}">${order.status}</span>
+                </div>
+                <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">
+                  Customer: <b>${order.customer_name || 'Diner'}</b> &bull; ${new Date(order.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                </div>
+                <div>${itemsHtml}</div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; margin-top:14px; font-weight:700;">
+                  <span>Total Bill:</span>
+                  <span style="color:#fbbf24;">₹${order.total_amount}</span>
+                </div>
+                <div class="action-btn-group">${actionBtns}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      } catch (err) {
+        console.error('Fetch orders error:', err);
+      }
+    }
+
+    async function updateStatus(orderId, newStatus) {
+      try {
+        const res = await fetch(`/api/bistroq/orders/${orderId}/status${ssoToken ? '?sso_token=' + encodeURIComponent(ssoToken) : ''}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(ssoToken ? { 'x-sso-token': ssoToken } : {})
+          },
+          body: JSON.stringify({ status: newStatus })
+        });
+        const data = await res.json();
+        if (data.success) {
+          fetchOrders();
+        }
+      } catch (e) {
+        alert('Failed to update order status.');
+      }
+    }
+
+    fetchOrders();
+    setInterval(fetchOrders, 10000); // Auto-refresh kitchen queue every 10s
+  </script>
+</body>
+</html>

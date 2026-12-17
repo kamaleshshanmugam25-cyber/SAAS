@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SaaS Super Admin Control Plane — OmniSaaS</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .admin-layout {
+      max-width: 1400px;
+      margin: 32px auto 60px;
+      padding: 0 24px;
+      width: 100%;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    .metric-card {
+      background: var(--surface-card);
+      border: 1px solid var(--surface-border);
+      border-radius: 14px;
+      padding: 22px;
+      position: relative;
+    }
+    .metric-val {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 8px;
+    }
+    .admin-tabs {
+      display: flex;
+      gap: 12px;
+      border-bottom: 1px solid var(--surface-border);
+      margin-bottom: 24px;
+    }
+    .admin-tab {
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: var(--transition);
+    }
+    .admin-tab.active {
+      color: #fff;
+      border-bottom-color: #6366f1;
+    }
+  </style>
+</head>
+<body>
+  <!-- Admin Navbar -->
+  <nav class="navbar">
+    <div style="display:flex; align-items:center; gap:16px;">
+      <a href="admin-dashboard.html" class="nav-brand">
+        <i class="fa-solid fa-crown" style="color:#f59e0b;"></i>
+        <span>SaaS Global Control Plane</span>
+      </a>
+      <span class="badge-tag" style="background:rgba(245, 158, 11, 0.15); color:#fbbf24; border:1px solid rgba(245, 158, 11, 0.3);">
+        Platform Owner
+      </span>
+    </div>
+    <div class="nav-right">
+      <a href="marketplace.html" class="btn btn-secondary btn-sm" target="_blank"><i class="fa-solid fa-store"></i> Live Marketplace</a>
+      <button onclick="Auth.logout()" class="btn btn-secondary btn-sm" title="Sign Out">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+      </button>
+    </div>
+  </nav>
+
+  <div class="admin-layout">
+    <!-- Top Bar with Add App Action -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:28px;">
+      <div>
+        <h1 style="font-size:2rem;">Platform Overview & Analytics</h1>
+        <p style="color:var(--text-muted); font-size:0.95rem; margin-top:4px;">
+          Multi-Tenant SaaS control plane metrics, customer management, and dynamic application onboarder
+        </p>
+      </div>
+      <div>
+        <button class="btn btn-primary" onclick="openAddAppModal()">
+          <i class="fa-solid fa-plus"></i> Onboard New Project
+        </button>
+      </div>
+    </div>
+
+    <!-- SaaS Metrics -->
+    <div class="metric-grid">
+      <div class="metric-card">
+        <span style="font-size:0.8rem; text-transform:uppercase; color:var(--text-muted); font-weight:700;">Global Tenants</span>
+        <div class="metric-val" id="metric-tenants">...</div>
+        <div style="font-size:0.8rem; color:#10b981; margin-top:6px;"><i class="fa-solid fa-building"></i> Active Organizations</div>
+      </div>
+
+      <div class="metric-card">
+        <span style="font-size:0.8rem; text-transform:uppercase; color:var(--text-muted); font-weight:700;">Active Subscriptions</span>
+        <div class="metric-val" id="metric-subs" style="color:#60a5fa;">...</div>
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-top:6px;"><i class="fa-solid fa-circle-check"></i> Paying Workspaces</div>
+      </div>
+
+      <div class="metric-card">
+        <span style="font-size:0.8rem; text-transform:uppercase; color:var(--text-muted); font-weight:700;">Monthly Revenue (INR)</span>
+        <div class="metric-val" id="metric-mrr-inr" style="color:#34d399;">...</div>
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-top:6px;">Domestic Tenant MRR</div>
+      </div>
+
+      <div class="metric-card">
+        <span style="font-size:0.8rem; text-transform:uppercase; color:var(--text-muted); font-weight:700;">Monthly Revenue (USD)</span>
+        <div class="metric-val" id="metric-mrr-usd" style="color:#a78bfa;">...</div>
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-top:6px;">International Tenant MRR</div>
+      </div>
+
+      <div class="metric-card">
+        <span style="font-size:0.8rem; text-transform:uppercase; color:var(--text-muted); font-weight:700;">Marketplace Applications</span>
+        <div class="metric-val" id="metric-apps" style="color:#fbbf24;">...</div>
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-top:6px;">Published SaaS Products</div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="admin-tabs">
+      <div class="admin-tab active" onclick="switchAdminTab('tenants-tab')"><i class="fa-solid fa-building"></i> Customer Tenants</div>
+      <div class="admin-tab" onclick="switchAdminTab('apps-tab')"><i class="fa-solid fa-cube"></i> Registered Applications</div>
+      <div class="admin-tab" onclick="switchAdminTab('audit-tab')"><i class="fa-solid fa-shield-halved"></i> Platform Audit Logs</div>
+      <div class="admin-tab" onclick="switchAdminTab('webhook-tab')"><i class="fa-solid fa-network-wired"></i> Webhook Simulator</div>
+    </div>
+
+    <!-- TAB 1: TENANTS -->
+    <div id="tenants-tab" class="admin-tab-content">
+      <div class="feature-card" style="padding:0; overflow:hidden;">
+        <div class="table-responsive">
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>Organization Name</th>
+                <th>Owner Account</th>
+                <th>Country / Currency</th>
+                <th>Seats</th>
+                <th>Active Apps</th>
+                <th>Status</th>
+                <th style="text-align:right;">Control Action</th>
+              </tr>
+            </thead>
+            <tbody id="tenants-table-body">
+              <tr><td colspan="7" style="text-align:center; padding:30px;">Loading tenants...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: APPLICATIONS -->
+    <div id="apps-tab" class="admin-tab-content" style="display:none;">
+      <div id="admin-apps-list" class="apps-grid"></div>
+    </div>
+
+    <!-- TAB 3: AUDIT LOGS -->
+    <div id="audit-tab" class="admin-tab-content" style="display:none;">
+      <div class="feature-card" style="padding:0; overflow:hidden;">
+        <div class="table-responsive">
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Action</th>
+                <th>User / Email</th>
+                <th>Organization</th>
+                <th>IP Address</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="audit-table-body">
+              <tr><td colspan="6" style="text-align:center; padding:30px;">Loading audit events...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: WEBHOOK SIMULATOR -->
+    <div id="webhook-tab" class="admin-tab-content" style="display:none;">
+      <div class="feature-card" style="max-width:700px;">
+        <h3 style="font-size:1.3rem; margin-bottom:12px;">Payment Gateway Webhook Simulator</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:20px;">
+          Simulate asynchronous server-to-server payment notifications (Razorpay / Cashfree / Stripe) to test subscription state degradation and entitlement de-provisioning.
+        </p>
+
+        <div class="form-group">
+          <label class="form-label">Subscription ID to Target</label>
+          <input type="text" id="webhook-sub-id" class="form-input" placeholder="sub-acme-etms">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Webhook Event Type</label>
+          <select id="webhook-event" class="form-select">
+            <option value="payment.failed">payment.failed (Degrades to past_due)</option>
+            <option value="subscription.expired">subscription.expired (Revokes entitlement)</option>
+          </select>
+        </div>
+
+        <button class="btn btn-primary" onclick="simulateWebhook()">
+          <i class="fa-solid fa-satellite-dish"></i> Dispatch Simulated Webhook
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New Application Wizard Modal -->
+  <div class="modal-backdrop" id="add-app-modal">
+    <div class="modal-content" style="max-width:750px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid var(--surface-border); padding-bottom:16px;">
+        <div>
+          <h2 style="font-size:1.5rem;"><i class="fa-solid fa-plus-circle" style="color:#6366f1;"></i> Onboard New Project to Marketplace</h2>
+          <p style="color:var(--text-muted); font-size:0.85rem; margin-top:4px;">Publish a new web application for companies worldwide to discover & purchase</p>
+        </div>
+        <button onclick="closeAddAppModal()" style="background:none; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer;">&times;</button>
+      </div>
+
+      <form id="add-app-form">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+          <div class="form-group">
+            <label class="form-label">Application Name</label>
+            <input type="text" id="app-name" class="form-input" placeholder="e.g. CloudCRM Enterprise" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">URL Slug (Unique ID)</label>
+            <input type="text" id="app-slug" class="form-input" placeholder="e.g. cloudcrm" required>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <input type="text" id="app-category" class="form-input" placeholder="e.g. Sales & CRM" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Icon (FontAwesome Class)</label>
+            <input type="text" id="app-icon" class="form-input" placeholder="fa-address-book" value="fa-address-book">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Tagline (One-line pitch)</label>
+          <input type="text" id="app-tagline" class="form-input" placeholder="Enterprise customer pipeline and lead management." required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Detailed Description</label>
+          <textarea id="app-desc" class="form-textarea" rows="2" placeholder="Full overview of the product capabilities..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Launch Hook / App URL</label>
+          <input type="text" id="app-launch-url" class="form-input" placeholder="/apps/cloudcrm/index.html (Leave empty for default launchpad)">
+        </div>
+
+        <h4 style="font-size:1rem; margin:20px 0 12px; color:#60a5fa;">Monthly Pricing Tiers</h4>
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px;">
+          <div style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; border:1px solid var(--surface-border);">
+            <div style="font-weight:700; font-size:0.9rem; margin-bottom:8px;">Starter Tier</div>
+            <input type="number" id="price-starter-inr" class="form-input" style="padding:6px 10px; margin-bottom:6px;" value="399" placeholder="Price ₹ INR">
+            <input type="number" id="price-starter-usd" class="form-input" style="padding:6px 10px;" value="7" placeholder="Price $ USD">
+          </div>
+
+          <div style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; border:1px solid var(--surface-border);">
+            <div style="font-weight:700; font-size:0.9rem; margin-bottom:8px;">Professional Tier</div>
+            <input type="number" id="price-pro-inr" class="form-input" style="padding:6px 10px; margin-bottom:6px;" value="899" placeholder="Price ₹ INR">
+            <input type="number" id="price-pro-usd" class="form-input" style="padding:6px 10px;" value="17" placeholder="Price $ USD">
+          </div>
+
+          <div style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; border:1px solid var(--surface-border);">
+            <div style="font-weight:700; font-size:0.9rem; margin-bottom:8px;">Enterprise Tier</div>
+            <input type="number" id="price-enterprise-inr" class="form-input" style="padding:6px 10px; margin-bottom:6px;" value="1999" placeholder="Price ₹ INR">
+            <input type="number" id="price-enterprise-usd" class="form-input" style="padding:6px 10px;" value="39" placeholder="Price $ USD">
+          </div>
+        </div>
+
+        <div style="margin-top:24px;">
+          <button type="submit" id="add-app-submit-btn" class="btn btn-primary" style="width:100%; padding:12px;">
+            <i class="fa-solid fa-upload"></i> Publish Application to Live Marketplace
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = Auth.getUser();
+      if (!user || user.role !== 'superadmin') {
+        alert('Access Denied: Super Admin credentials required.');
+        window.location.href = 'login.html';
+        return;
+      }
+
+      await loadMetrics();
+      await loadTenants();
+    });
+
+    function switchAdminTab(tabId) {
+      document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.admin-tab-content').forEach(c => c.style.display = 'none');
+      
+      event.currentTarget.classList.add('active');
+      document.getElementById(tabId).style.display = 'block';
+
+      if (tabId === 'apps-tab') loadApps();
+      if (tabId === 'audit-tab') loadAuditLogs();
+    }
+
+    async function loadMetrics() {
+      const { ok, data } = await apiRequest('/admin/metrics');
+      if (ok && data.success) {
+        const m = data.metrics;
+        document.getElementById('metric-tenants').textContent = m.totalTenants;
+        document.getElementById('metric-subs').textContent = m.activeSubscriptions;
+        document.getElementById('metric-mrr-inr').textContent = `₹${m.mrrINR}`;
+        document.getElementById('metric-mrr-usd').textContent = `$${m.mrrUSD}`;
+        document.getElementById('metric-apps').textContent = m.totalApplications;
+      }
+    }
+
+    async function loadTenants() {
+      const { ok, data } = await apiRequest('/admin/tenants');
+      const tbody = document.getElementById('tenants-table-body');
+      if (ok && data.success) {
+        const tenants = data.tenants || [];
+        if (tenants.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:30px;">No tenants found.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = tenants.map(t => `
+          <tr>
+            <td><b>${t.name}</b><br><span style="font-size:0.75rem; color:var(--text-muted);">${t.id}</span></td>
+            <td>${t.owner_name || 'N/A'}<br><span style="font-size:0.8rem; color:var(--text-muted);">${t.owner_email || ''}</span></td>
+            <td>${t.country} &bull; <b>${t.currency}</b></td>
+            <td>${t.member_count}</td>
+            <td><span class="badge-tag badge-active">${t.active_apps} Active</span></td>
+            <td>
+              <span class="badge-tag ${t.status === 'active' ? 'badge-active' : 'badge-suspended'}">
+                ${t.status.toUpperCase()}
+              </span>
+            </td>
+            <td style="text-align:right;">
+              ${t.status === 'active' ? `
+                <button class="btn btn-danger btn-sm" onclick="toggleTenantStatus('${t.id}', 'suspended')">
+                  <i class="fa-solid fa-ban"></i> Suspend
+                </button>
+              ` : `
+                <button class="btn btn-accent btn-sm" onclick="toggleTenantStatus('${t.id}', 'active')">
+                  <i class="fa-solid fa-check"></i> Reactivate
+                </button>
+              `}
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    async function toggleTenantStatus(id, newStatus) {
+      if (!confirm(`Confirm action: Change tenant status to ${newStatus}?`)) return;
+      const { ok, data } = await apiRequest(`/admin/tenants/${id}/status`, {
+        method: 'POST',
+        body: JSON.stringify({ status: newStatus })
+      });
+      if (ok && data.success) {
+        showToast(data.message, 'success');
+        loadMetrics();
+        loadTenants();
+      } else {
+        alert(data.error || 'Failed to update tenant status.');
+      }
+    }
+
+    async function loadApps() {
+      const { ok, data } = await apiRequest('/admin/applications');
+      const container = document.getElementById('admin-apps-list');
+      if (ok && data.success) {
+        container.innerHTML = data.applications.map(app => `
+          <div class="app-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+                <div class="feature-icon" style="margin-bottom:0; background:rgba(99,102,241,0.15); color:#818cf8;">
+                  <i class="fa-solid ${app.icon || 'fa-cube'}"></i>
+                </div>
+                <span class="badge-tag">${app.category}</span>
+              </div>
+              <h3 style="font-size:1.25rem;">${app.name}</h3>
+              <p style="color:var(--text-muted); font-size:0.85rem; margin:6px 0 16px;">${app.tagline}</p>
+              <div style="font-size:0.85rem; color:#60a5fa; margin-bottom:12px;">
+                <i class="fa-solid fa-users"></i> ${app.active_subscribers} Active Subscribers
+              </div>
+            </div>
+            <div style="border-top:1px solid var(--surface-border); padding-top:12px; font-size:0.8rem; color:var(--text-muted);">
+              Slug: <code>${app.slug}</code> &bull; Status: <span style="color:#10b981;">${app.status}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    async function loadAuditLogs() {
+      const { ok, data } = await apiRequest('/admin/audit-logs');
+      const tbody = document.getElementById('audit-table-body');
+      if (ok && data.success) {
+        tbody.innerHTML = (data.logs || []).map(l => `
+          <tr>
+            <td style="font-size:0.8rem; color:var(--text-muted);">${new Date(l.created_at).toLocaleString()}</td>
+            <td><span class="badge-tag" style="background:rgba(255,255,255,0.05); color:#93c5fd;">${l.action}</span></td>
+            <td>${l.user_email || 'System'}</td>
+            <td>${l.organization_name || l.organization_id || 'Global'}</td>
+            <td><code>${l.ip_address}</code></td>
+            <td style="font-size:0.8rem; color:var(--text-muted); max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title='${l.details_json}'>
+              ${l.details_json}
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function openAddAppModal() {
+      document.getElementById('add-app-modal').classList.add('open');
+    }
+    function closeAddAppModal() {
+      document.getElementById('add-app-modal').classList.remove('open');
+    }
+
+    document.getElementById('add-app-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('app-name').value;
+      const slug = document.getElementById('app-slug').value;
+      const category = document.getElementById('app-category').value;
+      const icon = document.getElementById('app-icon').value;
+      const tagline = document.getElementById('app-tagline').value;
+      const description = document.getElementById('app-desc').value;
+      const launchUrl = document.getElementById('app-launch-url').value;
+
+      const starterPriceINR = document.getElementById('price-starter-inr').value;
+      const starterPriceUSD = document.getElementById('price-starter-usd').value;
+      const proPriceINR = document.getElementById('price-pro-inr').value;
+      const proPriceUSD = document.getElementById('price-pro-usd').value;
+      const enterprisePriceINR = document.getElementById('price-enterprise-inr').value;
+      const enterprisePriceUSD = document.getElementById('price-enterprise-usd').value;
+
+      const btn = document.getElementById('add-app-submit-btn');
+      btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Registering Project...';
+      btn.disabled = true;
+
+      const { ok, data } = await apiRequest('/admin/applications', {
+        method: 'POST',
+        body: JSON.stringify({
+          name, slug, category, icon, tagline, description, launchUrl,
+          starterPriceINR, starterPriceUSD, proPriceINR, proPriceUSD, enterprisePriceINR, enterprisePriceUSD
+        })
+      });
+
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-upload"></i> Publish Application to Live Marketplace';
+
+      if (ok && data.success) {
+        showToast(data.message, 'success');
+        closeAddAppModal();
+        loadMetrics();
+        loadApps();
+      } else {
+        alert(data.error || 'Failed to onboard application.');
+      }
+    });
+
+    async function simulateWebhook() {
+      const subId = document.getElementById('webhook-sub-id').value.trim() || 'sub-acme-etms';
+      const event = document.getElementById('webhook-event').value;
+
+      const { ok, data } = await apiRequest('/subscriptions/webhook', {
+        method: 'POST',
+        body: JSON.stringify({
+          event,
+          subscriptionId: subId,
+          signature: 'simulated_valid_sha256_hash'
+        })
+      });
+
+      if (ok) {
+        showToast(`Webhook event '${event}' delivered successfully!`, 'info');
+        loadMetrics();
+      } else {
+        alert('Webhook delivery failed.');
+      }
+    }
+  </script>
+</body>
+</html>

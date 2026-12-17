@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register Organization — OmniSaaS Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .auth-wrapper {
+      min-height: calc(100vh - 80px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    .auth-card {
+      background: var(--surface-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--surface-border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      padding: 36px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand">
+      <i class="fa-solid fa-layer-group"></i>
+      <span>OmniSaaS</span>
+    </a>
+    <div class="nav-right">
+      <span style="font-size:0.9rem; color:var(--text-muted);">Already registered?</span>
+      <a href="login.html" class="btn btn-secondary btn-sm">Sign In</a>
+    </div>
+  </nav>
+
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div style="text-align:center; margin-bottom:28px;">
+        <div class="feature-icon" style="margin:0 auto 16px; background:rgba(16, 185, 129, 0.15); color:#34d399;">
+          <i class="fa-solid fa-building"></i>
+        </div>
+        <h2 style="font-size:1.6rem;">Start your Organization</h2>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-top:4px;">Create your dedicated, isolated SaaS tenant account</p>
+      </div>
+
+      <form id="register-form">
+        <div class="form-group">
+          <label class="form-label">Company / Organization Name</label>
+          <input type="text" id="companyName" class="form-input" placeholder="e.g. Zenith Innovations Ltd" required>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Your Full Name</label>
+            <input type="text" id="fullName" class="form-input" placeholder="John Doe" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Work Email</label>
+            <input type="email" id="email" class="form-input" placeholder="john@zenith.com" required>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Country</label>
+            <select id="country" class="form-select">
+              <option value="IN">India (₹)</option>
+              <option value="US">United States ($)</option>
+              <option value="GB">United Kingdom (£)</option>
+              <option value="DE">Germany (€)</option>
+              <option value="SG">Singapore (S$)</option>
+              <option value="AE">United Arab Emirates (AED)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Billing Currency</label>
+            <select id="currency" class="form-select">
+              <option value="INR">INR — Indian Rupee (₹)</option>
+              <option value="USD">USD — US Dollar ($)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Account Password</label>
+          <input type="password" id="password" class="form-input" placeholder="Minimum 8 characters" required minlength="6">
+        </div>
+
+        <div id="error-alert" style="display:none; background:rgba(239, 68, 68, 0.15); border:1px solid rgba(239, 68, 68, 0.3); color:#f87171; padding:10px 14px; border-radius:8px; font-size:0.85rem; margin-bottom:16px;"></div>
+
+        <button type="submit" id="submit-btn" class="btn btn-primary" style="width:100%; padding:12px;">
+          <i class="fa-solid fa-user-plus"></i> Create Organization Workspace
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    document.getElementById('country').addEventListener('change', (e) => {
+      const currSelect = document.getElementById('currency');
+      if (e.target.value === 'IN') {
+        currSelect.value = 'INR';
+      } else {
+        currSelect.value = 'USD';
+      }
+    });
+
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const companyName = document.getElementById('companyName').value;
+      const fullName = document.getElementById('fullName').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const country = document.getElementById('country').value;
+      const currency = document.getElementById('currency').value;
+
+      const errorEl = document.getElementById('error-alert');
+      const submitBtn = document.getElementById('submit-btn');
+
+      errorEl.style.display = 'none';
+      submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Provisioning Tenant...';
+      submitBtn.disabled = true;
+
+      const { ok, data } = await apiRequest('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          companyName,
+          fullName,
+          email,
+          password,
+          country,
+          currency
+        })
+      });
+
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Create Organization Workspace';
+
+      if (ok && data.success) {
+        Auth.setToken(data.token);
+        Auth.setUser(data.user);
+        Auth.setOrg(data.organization);
+        Auth.setCurrency(data.organization.currency);
+
+        showToast('Organization workspace provisioned successfully!', 'success');
+        setTimeout(() => {
+          window.location.href = 'customer-dashboard.html';
+        }, 1000);
+      } else {
+        errorEl.textContent = data.error || 'Registration failed.';
+        errorEl.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>
